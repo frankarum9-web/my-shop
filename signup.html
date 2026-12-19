@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>D-maverick logs — Sign Up</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
+  body {
+    background: #0a0e1a;
+    color: #e6ecff;
+    min-height: 100vh;
+    display:flex; align-items:center; justify-content:center;
+    padding: 20px;
+  }
+  .card {
+    width: 100%; max-width: 420px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(120,150,255,0.25);
+    border-radius: 18px;
+    padding: 34px 28px;
+    box-shadow: 0 0 40px rgba(120,80,255,0.25);
+    backdrop-filter: blur(12px);
+  }
+  .brand {
+    font-size: 26px; font-weight: 800;
+    background: linear-gradient(90deg,#7b5cff,#39d0ff,#00e0b8);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    text-align:center; margin-bottom: 6px;
+  }
+  h2 { text-align:center; font-size:18px; font-weight:500; color:#9fb0d0; margin-bottom: 24px; }
+  label { display:block; font-size:13px; color:#9fb0d0; margin: 14px 0 6px; }
+  .pw-wrap { position: relative; }
+  input {
+    width: 100%;
+    padding: 12px 44px 12px 14px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(120,150,255,0.25);
+    border-radius: 10px;
+    color: #fff; font-size: 15px;
+    outline: none;
+    transition: 0.2s;
+  }
+  input:focus { border-color:#7b5cff; box-shadow:0 0 0 3px rgba(123,92,255,0.25); }
+  .eye {
+    position:absolute; right:12px; top:50%;
+    transform: translateY(-50%);
+    cursor:pointer; font-size:18px; color:#9fb0d0;
+    background:none; border:none; padding:4px;
+    user-select:none;
+  }
+  .eye:hover { color:#39d0ff; }
+  button.submit {
+    width:100%; margin-top:22px;
+    padding: 13px;
+    border:none; border-radius:10px;
+    background: linear-gradient(90deg,#7b5cff,#39d0ff);
+    color:#fff; font-weight:700; font-size:15px;
+    cursor:pointer;
+    transition:0.2s;
+  }
+  button.submit:hover { opacity:0.9; }
+  button.submit:disabled { opacity:0.5; cursor:not-allowed; }
+  .msg {
+    margin-top:16px; padding:11px;
+    border-radius:9px; font-size:13px; text-align:center;
+    display:none;
+  }
+  .msg.error { background:rgba(255,60,90,0.12); border:1px solid rgba(255,60,90,0.4); color:#ff8b9a; display:block; }
+  .msg.success { background:rgba(0,224,184,0.12); border:1px solid rgba(0,224,184,0.4); color:#4dffd9; display:block; }
+  .foot { text-align:center; font-size:13px; color:#7b8cb0; margin-top:20px; }
+  .foot a { color:#39d0ff; text-decoration:none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">D-maverick logs</div>
+    <h2>Create your account</h2>
+
+    <form id="signupForm">
+      <label>Email</label>
+      <input type="email" id="email" placeholder="you@example.com" required />
+
+      <label>Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="password" placeholder="At least 6 characters" required />
+        <button type="button" class="eye" id="eyeBtn" title="Show/Hide password">👁</button>
+      </div>
+
+      <button type="submit" class="submit" id="submitBtn">Create Account</button>
+      <div class="msg" id="msg"></div>
+    </form>
+
+    <div class="foot">Already have an account? <a href="login.html">Login</a></div>
+  </div>
+
+  <!-- Supabase JS -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    // ======== SUPABASE CONFIG ========
+    const SUPABASE_URL = "https://cxpvxoanluvknnrjzyvi.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_s08NRi0fVdxg9-fuC5P4rw_bqQLwgqt";
+
+    const { createClient } = supabase;
+    const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // ======== EYE ICON TOGGLE ========
+    const eyeBtn = document.getElementById("eyeBtn");
+    const pwInput = document.getElementById("password");
+    eyeBtn.addEventListener("click", () => {
+      if (pwInput.type === "password") {
+        pwInput.type = "text";
+        eyeBtn.textContent = "🙈";
+      } else {
+        pwInput.type = "password";
+        eyeBtn.textContent = "👁";
+      }
+    });
+
+    // ======== SIGN UP ========
+    const form = document.getElementById("signupForm");
+    const msgBox = document.getElementById("msg");
+    const submitBtn = document.getElementById("submitBtn");
+
+    function showMsg(text, type) {
+      msgBox.textContent = text;
+      msgBox.className = "msg " + type;
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      msgBox.className = "msg";
+      msgBox.textContent = "";
+
+      const email = document.getElementById("email").value.trim();
+      const password = pwInput.value;
+
+      if (password.length < 6) {
+        showMsg("Password must be at least 6 characters.", "error");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Creating...";
+
+      try {
+        const { data, error } = await db.auth.signUp({
+          email: email,
+          password: password
+        });
+
+        if (error) {
+          showMsg("Error: " + error.message, "error");
+        } else {
+          showMsg("✅ Account created! Redirecting to login...", "success");
+          setTimeout(() => { window.location.href = "login.html"; }, 1500);
+        }
+      } catch (err) {
+        showMsg("Unexpected error: " + err.message, "error");
+      }
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Create Account";
+    });
+  </script>
+</body>
+</html>

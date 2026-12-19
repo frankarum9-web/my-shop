@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard — D-mavericks logs</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
+  body {
+    background:#0a0e1a;
+    color:#e6ecff;
+    min-height:100vh;
+    padding:24px;
+  }
+  .wrap { max-width:900px; margin:0 auto; }
+  .topbar {
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:28px;
+  }
+  .brand {
+    font-size:24px; font-weight:800;
+    background:linear-gradient(90deg,#7b5cff,#39d0ff,#00e0b8);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .logout {
+    background:rgba(255,60,90,0.15);
+    border:1px solid rgba(255,60,90,0.4);
+    color:#ff8b9a;
+    padding:9px 18px; border-radius:9px;
+    cursor:pointer; font-weight:600; font-size:14px;
+  }
+  .logout:hover { background:rgba(255,60,90,0.25); }
+  .card {
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(120,150,255,0.25);
+    border-radius:18px;
+    padding:26px 28px;
+    margin-bottom:20px;
+    box-shadow:0 0 30px rgba(120,80,255,0.15);
+  }
+  .email { font-size:14px; color:#9fb0d0; margin-bottom:4px; }
+  .email strong { color:#fff; }
+  .balance-label { font-size:13px; color:#9fb0d0; margin-top:14px; }
+  .balance {
+    font-size:38px; font-weight:800; color:#39d0ff;
+    margin-top:4px;
+  }
+  .btns { display:flex; gap:12px; margin-top:20px; flex-wrap:wrap; }
+  .btn {
+    padding:11px 20px; border-radius:10px;
+    border:none; cursor:pointer;
+    font-weight:700; font-size:14px;
+    text-decoration:none; display:inline-block;
+  }
+  .btn-primary { background:linear-gradient(90deg,#7b5cff,#39d0ff); color:#fff; }
+  .btn-ghost { background:rgba(255,255,255,0.07); color:#e6ecff; border:1px solid rgba(120,150,255,0.3); }
+  .grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:16px;
+  }
+  .tile {
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(120,150,255,0.2);
+    border-radius:14px;
+    padding:18px;
+  }
+  .tile h3 { font-size:15px; margin-bottom:6px; color:#fff; }
+  .tile p { font-size:13px; color:#9fb0d0; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">D-mavericks logs</div>
+      <button class="logout" id="logoutBtn">Logout</button>
+    </div>
+
+    <div class="card">
+      <div class="email" id="userEmail">Loading...</div>
+      <div class="balance-label">Wallet Balance</div>
+      <div class="balance" id="balanceBox">₦0.00</div>
+      <div class="btns">
+        <a class="btn btn-primary" href="add-funds.html">+ Add Funds</a>
+        <a class="btn btn-ghost" href="index.html">← Back to Shop</a>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="tile">
+        <h3>📱 Virtual Numbers</h3>
+        <p>WhatsApp / SMS OTP — from ₦1,500</p>
+      </div>
+      <div class="tile">
+        <h3>🚀 Social Boosts</h3>
+        <p>Followers, likes, views — from ₦2,500</p>
+      </div>
+      <div class="tile">
+        <h3>👤 Ready Accounts</h3>
+        <p>IG, FB, YouTube, TikTok — from ₦18,000</p>
+      </div>
+      <div class="tile">
+        <h3>✈️ Telegram Accounts</h3>
+        <p>Fresh & aged Telegram accounts — from ₦8,000</p>
+      </div>
+      <div class="tile">
+        <h3>📞 Airtime & Data</h3>
+        <p>Coming soon — buy from wallet</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    const SUPABASE_URL = "https://cxpvxoanluvknnrjzyvi.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_s08NRi0fVdxg9-fuC5P4rw_bqQLwgqt";
+
+    const { createClient } = supabase;
+    const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    async function init() {
+      const { data, error } = await db.auth.getUser();
+      if (error || !data.user) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      const user = data.user;
+      document.getElementById("userEmail").innerHTML =
+        "Logged in as <strong>" + user.email + "</strong>";
+
+      // Load wallet balance
+      const { data: wallet, error: wError } = await db
+        .from("wallets")
+        .select("balance")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (wError) {
+        console.error("Wallet error:", wError);
+        document.getElementById("balanceBox").textContent = "₦0.00";
+        return;
+      }
+
+      const bal = wallet ? Number(wallet.balance) : 0;
+      document.getElementById("balanceBox").textContent =
+        "₦" + bal.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    init();
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await db.auth.signOut();
+      window.location.href = "login.html";
+    });
+  </script>
+</body>
+</html>

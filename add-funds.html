@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Add Funds — D-mavericks logs</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
+  body {
+    background:#0a0e1a;
+    color:#e6ecff;
+    min-height:100vh;
+    padding:24px;
+  }
+  .wrap { max-width:600px; margin:0 auto; }
+  .topbar {
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:28px;
+  }
+  .brand {
+    font-size:22px; font-weight:800;
+    background:linear-gradient(90deg,#7b5cff,#39d0ff,#00e0b8);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .back {
+    color:#9fb0d0; text-decoration:none; font-size:14px;
+  }
+  .back:hover { color:#39d0ff; }
+  .card {
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(120,150,255,0.25);
+    border-radius:18px;
+    padding:28px;
+    box-shadow:0 0 30px rgba(120,80,255,0.15);
+  }
+  h2 { font-size:20px; margin-bottom:6px; }
+  .sub { font-size:14px; color:#9fb0d0; margin-bottom:24px; }
+  .balance-row {
+    display:flex; justify-content:space-between; align-items:center;
+    background:rgba(0,224,184,0.08);
+    border:1px solid rgba(0,224,184,0.3);
+    border-radius:12px;
+    padding:14px 18px;
+    margin-bottom:24px;
+  }
+  .balance-row span { font-size:13px; color:#9fb0d0; }
+  .balance-row strong { font-size:22px; color:#39d0ff; }
+  label { display:block; font-size:13px; color:#9fb0d0; margin-bottom:8px; }
+  input[type="number"] {
+    width:100%;
+    padding:14px;
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(120,150,255,0.25);
+    border-radius:10px;
+    color:#fff; font-size:16px;
+    outline:none;
+    margin-bottom:20px;
+  }
+  input[type="number"]:focus { border-color:#7b5cff; }
+  .quick-amounts {
+    display:flex; gap:10px; margin-bottom:22px; flex-wrap:wrap;
+  }
+  .quick-btn {
+    padding:9px 16px;
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(120,150,255,0.3);
+    color:#e6ecff;
+    border-radius:9px;
+    cursor:pointer;
+    font-size:14px;
+    font-weight:600;
+  }
+  .quick-btn:hover { border-color:#7b5cff; color:#39d0ff; }
+  button.pay {
+    width:100%;
+    padding:15px;
+    border:none; border-radius:11px;
+    background:linear-gradient(90deg,#7b5cff,#39d0ff);
+    color:#fff; font-weight:800; font-size:16px;
+    cursor:pointer;
+  }
+  button.pay:hover { opacity:0.92; }
+  button.pay:disabled { opacity:0.5; cursor:not-allowed; }
+  .msg {
+    margin-top:16px; padding:12px;
+    border-radius:9px; font-size:13px; text-align:center;
+    display:none;
+  }
+  .msg.error { background:rgba(255,60,90,0.12); border:1px solid rgba(255,60,90,0.4); color:#ff8b9a; display:block; }
+  .msg.success { background:rgba(0,224,184,0.12); border:1px solid rgba(0,224,184,0.4); color:#4dffd9; display:block; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">D-mavericks logs</div>
+      <a class="back" href="dashboard.html">← Back to Dashboard</a>
+    </div>
+
+    <div class="card">
+      <h2>Add Funds</h2>
+      <p class="sub">Top up your wallet with Paystack (secure Naira payment).</p>
+
+      <div class="balance-row">
+        <span>Current Balance</span>
+        <strong id="currentBal">₦0.00</strong>
+      </div>
+
+      <label>Amount (₦)</label>
+      <input type="number" id="amount" placeholder="Enter amount" min="100" />
+      
+      <div class="quick-amounts">
+        <button type="button" class="quick-btn" data-amt="500">₦500</button>
+        <button type="button" class="quick-btn" data-amt="1000">₦1,000</button>
+        <button type="button" class="quick-btn" data-amt="2000">₦2,000</button>
+        <button type="button" class="quick-btn" data-amt="5000">₦5,000</button>
+        <button type="button" class="quick-btn" data-amt="10000">₦10,000</button>
+      </div>
+
+      <button class="pay" id="payBtn">Pay with Paystack</button>
+      <div class="msg" id="msg"></div>
+    </div>
+  </div>
+
+  <!-- Paystack inline -->
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+  <!-- Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    const SUPABASE_URL = "https://cxpvxoanluvknnrjzyvi.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_s08NRi0fVdxg9-fuC5P4rw_bqQLwgqt";
+    const PAYSTACK_PUBLIC = "pk_test_d2dceee0df8207a28cde3d38a4ac3948d0d6bf8a";
+
+    const { createClient } = supabase;
+    const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentUser = null;
+    let currentBalance = 0;
+
+    const msgBox = document.getElementById("msg");
+    const payBtn = document.getElementById("payBtn");
+    const amountInput = document.getElementById("amount");
+
+    function showMsg(text, type) {
+      msgBox.textContent = text;
+      msgBox.className = "msg " + type;
+    }
+
+    // Quick amount buttons
+    document.querySelectorAll(".quick-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        amountInput.value = btn.getAttribute("data-amt");
+      });
+    });
+
+    // Load user + balance
+    async function init() {
+      const { data, error } = await db.auth.getUser();
+      if (error || !data.user) {
+        window.location.href = "login.html";
+        return;
+      }
+      currentUser = data.user;
+
+      const { data: wallet } = await db
+        .from("wallets")
+        .select("balance")
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
+
+      currentBalance = wallet ? Number(wallet.balance) : 0;
+      document.getElementById("currentBal").textContent =
+        "₦" + currentBalance.toLocaleString("en-NG", { minimumFractionDigits:2, maximumFractionDigits:2 });
+    }
+    init();
+
+    // Pay with Paystack
+    payBtn.addEventListener("click", () => {
+      const amount = Number(amountInput.value);
+      if (!amount || amount < 100) {
+        showMsg("Enter an amount of at least ₦100.", "error");
+        return;
+      }
+
+      if (!currentUser) {
+        showMsg("Please login first.", "error");
+        return;
+      }
+
+      payBtn.disabled = true;
+      payBtn.textContent = "Opening Paystack...";
+
+      const handler = PaystackPop.setup({
+        key: PAYSTACK_PUBLIC,
+        email: currentUser.email,
+        amount: amount * 100, // Paystack uses kobo (1 Naira = 100 kobo)
+        currency: "NGN",
+        ref: "DMV-" + Date.now() + "-" + Math.floor(Math.random() * 1000000),
+        metadata: {
+          user_id: currentUser.id,
+          purpose: "wallet_topup"
+        },
+        callback: async function (response) {
+          // Payment success — update wallet
+          payBtn.textContent = "Updating wallet...";
+          await creditWallet(amount, response.reference);
+        },
+        onClose: function () {
+          showMsg("Payment window closed. If you paid, refresh the dashboard.", "error");
+          payBtn.disabled = false;
+          payBtn.textContent = "Pay with Paystack";
+        }
+      });
+
+      handler.openIframe();
+    });
+
+    async function creditWallet(amount, ref) {
+      try {
+        // Read fresh balance then update
+        const { data: wallet, error: readErr } = await db
+          .from("wallets")
+          .select("balance")
+          .eq("user_id", currentUser.id)
+          .maybeSingle();
+
+        if (readErr || !wallet) {
+          showMsg("Could not find wallet. Contact support.", "error");
+          payBtn.disabled = false;
+          payBtn.textContent = "Pay with Paystack";
+          return;
+        }
+
+        const newBalance = Number(wallet.balance) + amount;
+
+        const { error: updErr } = await db
+          .from("wallets")
+          .update({ balance: newBalance, updated_at: new Date().toISOString() })
+          .eq("user_id", currentUser.id);
+
+        if (updErr) {
+          console.error("Update error:", updErr);
+          showMsg("Payment succeeded but wallet update failed. Contact support with ref: " + ref, "error");
+          payBtn.disabled = false;
+          payBtn.textContent = "Pay with Paystack";
+          return;
+        }
+
+        currentBalance = newBalance;
+        document.getElementById("currentBal").textContent =
+          "₦" + newBalance.toLocaleString("en-NG", { minimumFractionDigits:2, maximumFractionDigits:2 });
+
+        showMsg("✅ Wallet credited with ₦" + amount.toLocaleString() + "! Ref: " + ref, "success");
+        payBtn.disabled = false;
+        payBtn.textContent = "Pay with Paystack";
+      } catch (err) {
+        showMsg("Unexpected error: " + err.message, "error");
+        payBtn.disabled = false;
+        payBtn.textContent = "Pay with Paystack";
+      }
+    }
+  </script>
+</body>
+</html>

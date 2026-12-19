@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D-maverick logs — Foreign Numbers, Social Boosts & Accounts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070b16;
+      --bg-2: #0c1224;
+      --navy: #10182e;
+      --text: #e8eefc;
+      --muted: #9aa6c3;
+      --purple: #a855f7;
+      --blue: #3b82f6;
+      --cyan: #22d3ee;
+      --glass: rgba(16, 24, 48, 0.55);
+      --line: rgba(168, 85, 247, 0.28);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "Outfit", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 7vw;
+      background: rgba(7, 11, 22, 0.78);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .logo {
+      font-family: "Syne", sans-serif;
+      font-weight: 800;
+      font-size: 1.35rem;
+      letter-spacing: -0.03em;
+      background: linear-gradient(90deg, #fff, #c4b5fd 45%, #67e8f9);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .nav-actions { display: flex; gap: 10px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.06); }
+
+    .btn-solid {
+      background: linear-gradient(90deg, #6d28d9, #2563eb);
+      color: white;
+    }
+
+    .btn-glow {
+      background: linear-gradient(90deg, #7c3aed, #2563eb 55%, #06b6d4);
+      color: white;
+      padding: 14px 28px;
+      font-size: 1.02rem;
+      box-shadow: 0 0 24px rgba(124, 58, 237, 0.55), 0 0 48px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-glow:hover {
+      box-shadow: 0 0 32px rgba(168, 85, 247, 0.75), 0 0 64px rgba(34, 211, 238, 0.35);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      padding: 14px 28px;
+      font-size: 1.02rem;
+    }
+
+    .hero {
+      position: relative;
+      min-height: calc(100vh - 64px);
+      display: grid;
+      place-items: center;
+      padding: 72px 7vw 88px;
+      overflow: hidden;
+    }
+
+    #particles {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    .hero-glow {
+      position: absolute;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.45;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .hero-glow.a { background: #6d28d9; top: -80px; left: -60px; }
+    .hero-glow.b { background: #1d4ed8; bottom: -120px; right: -40px; }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 860px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      margin-bottom: 18px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #ddd6fe;
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      background: rgba(88, 28, 135, 0.25);
+    }
+
+    h1 {
+      font-family: "Syne", sans-serif;
+      font-weight: 800;
+      font-size: clamp(2.1rem, 5vw, 3.7rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+    }
+
+    .sub {
+      margin: 18px auto 0;
+      max-width: 620px;
+      color: var(--muted);
+      font-size: 1.08rem;
+    }
+
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 32px;
+    }
+
+    section { padding: 88px 7vw; }
+
+    .section-head { text-align: center; margin-bottom: 40px; }
+
+    .section-head h2 {
+      font-family: "Syne", sans-serif;
+      font-size: clamp(1.7rem, 3vw, 2.4rem);
+      letter-spacing: -0.03em;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      backdrop-filter: blur(18px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .card h3 { font-size: 1.2rem; margin: 12px 0 8px; }
+
+    .card p { color: var(--muted); font-size: 0.98rem; }
+
+    .icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(37, 99, 235, 0.35));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 1.25rem;
+    }
+
+    #prices { background: linear-gradient(180deg, transparent, rgba(16, 24, 46, 0.65), transparent); }
+
+    .price-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .price {
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      background: rgba(12, 18, 36, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .price strong {
+      display: block;
+      margin: 10px 0 4px;
+      font-family: "Syne", sans-serif;
+      font-size: 1.8rem;
+    }
+
+    .price span { color: var(--muted); font-size: 0.92rem; }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      animation: rise 0.8s ease forwards;
+    }
+
+    .reveal.d1 { animation-delay: 0.08s; }
+    .reveal.d2 { animation-delay: 0.16s; }
+    .reveal.d3 { animation-delay: 0.24s; }
+
+    .scroll-in {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .scroll-in.show {
+      opacity: 1;
+      transform: none;
+    }
+
+    footer {
+      padding: 28px 7vw 40px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    @keyframes rise {
+      to { opacity: 1; transform: none; }
+    }
+
+    @media (max-width: 800px) {
+      .nav { padding: 12px 5vw; }
+      .cards, .price-grid { grid-template-columns: 1fr; }
+      section { padding: 64px 5vw; }
+      .hero { padding: 56px 5vw 72px; min-height: auto; }
+      .btn-solid span, .nav .btn-ghost { font-size: 0.88rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal, .scroll-in { opacity: 1; transform: none; animation: none; transition: none; }
+    }
+  
+/* ================= TESTIMONIALS ================= */
+  #testimonials {
+    padding: 70px 20px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .testi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin-top: 32px;
+  }
+  .testi-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(120,150,255,0.22);
+    border-radius: 18px;
+    padding: 26px 24px;
+    box-shadow: 0 0 28px rgba(120,80,255,0.12);
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .testi-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0 38px rgba(120,80,255,0.3);
+  }
+  .stars {
+    color: #ffb400;
+    font-size: 18px;
+    letter-spacing: 3px;
+    margin-bottom: 14px;
+  }
+  .testi-text {
+    font-size: 15px;
+    line-height: 1.6;
+    color: #d6e0f5;
+    font-style: italic;
+    margin-bottom: 20px;
+  }
+  .testi-user {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .testi-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg,#7b5cff,#39d0ff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: #fff;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .testi-name {
+    font-weight: 700;
+    color: #fff;
+    font-size: 15px;
+  }
+  .testi-role {
+    font-size: 12px;
+    color: #9fb0d0;
+  }
+</style>
+</head>
+<body>
+  <header class="nav">
+    <a class="logo" href="#top">D-maverick logs</a>
+    <div class="nav-actions">
+      <a class="btn btn-ghost" href="login.html">Login</a>
+      <a class="btn btn-solid" href="signup.html">Sign Up</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-label="Introduction">
+      <canvas id="particles" aria-hidden="true"></canvas>
+      <div class="hero-glow a"></div>
+      <div class="hero-glow b"></div>
+      <div class="hero-inner">
+        <p class="eyebrow reveal">Instant digital delivery</p>
+        <h1 class="reveal d1">Foreign Numbers, Social Boosts &amp; Accounts — One Wallet</h1>
+        <p class="sub reveal d2">
+          Order virtual numbers, followers, likes, comments, and ready social accounts.
+          Delivery is instant, and your balance stays in one secure wallet.
+        </p>
+        <div class="cta-row reveal d3">
+          <a class="btn btn-glow" href="signup.html">Get Started</a>
+          <a class="btn btn-outline" href="#prices">View Prices</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="section-head scroll-in">
+        <h2>What you can order</h2>
+        <p>Three services, one checkout, same wallet.</p>
+      </div>
+      <div class="cards">
+        <article class="card scroll-in">
+          <div class="icon" aria-hidden="true">☎</div>
+          <h3>Virtual Numbers</h3>
+          <p>Foreign numbers for SMS verification, with codes delivered to your dashboard as they arrive.</p>
+        </article>
+        <article class="card scroll-in">
+          <div class="icon" aria-hidden="true">✦</div>
+          <h3>Social Boosts</h3>
+          <p>Followers, likes, and comments for Instagram, Facebook, YouTube, and TikTok, applied after checkout.</p>
+        </article>
+        <article class="card scroll-in">
+          <div class="icon" aria-hidden="true">▣</div>
+          <h3>Ready Accounts</h3>
+          <p>Instagram, Facebook, YouTube, and TikTok accounts handed over with login details right after payment.</p>
+        </article>
+<article class="card scroll-in">
+          <div class="icon" aria-hidden="true">✈️</div>
+          <h3>Telegram Accounts</h3>
+          <p>Fresh and aged Telegram accounts — ready to use, from ₦8,000.</p>
+        </article>
+      </div>
+    </section>
+
+    
+<!-- ================= TESTIMONIALS SECTION ================= -->
+  <section id="testimonials">
+    <div class="section-head scroll-in">
+      <h2>What Our Users Say</h2>
+      <p>Trusted by thousands of satisfied customers across Nigeria.</p>
+    </div>
+
+    <div class="testi-grid">
+      <article class="testi-card scroll-in">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">"Best service for virtual numbers! Fast delivery and great support. I've been using them for all my SMS verifications."</p>
+        <div class="testi-user">
+          <div class="testi-avatar">JD</div>
+          <div>
+            <div class="testi-name">John Doe</div>
+            <div class="testi-role">Verified User</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="testi-card scroll-in">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">"The accounts are top quality. I bought Instagram accounts and they worked perfectly. Highly recommended!"</p>
+        <div class="testi-user">
+          <div class="testi-avatar">JS</div>
+          <div>
+            <div class="testi-name">Jane Smith</div>
+            <div class="testi-role">Social Media Manager</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="testi-card scroll-in">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">"Bought a Telegram account and boosted my page — both came through within minutes. Wallet system is super easy."</p>
+        <div class="testi-user">
+          <div class="testi-avatar">AK</div>
+          <div>
+            <div class="testi-name">Ade Kingsley</div>
+            <div class="testi-role">Content Creator</div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section><section id="prices">
+      <div class="section-head scroll-in">
+        <h2>Starting prices</h2>
+        <p>Pay from your D-maverick logs wallet. Rates update in the dashboard.</p>
+      </div>
+      <div class="price-grid">
+        <article class="price scroll-in">
+          <p>Virtual number</p>
+          <strong>₦1,500</strong>
+          <span>Per successful code, by country</span>
+        </article>
+        <article class="price scroll-in">
+          <p>Social boost</p>
+          <strong>₦2,500</strong>
+          <span>From 1,000 followers, likes, or comments</span>
+        </article>
+        <article class="price scroll-in">
+          <p>Ready account</p>
+          <strong>₦18,000</strong>
+          <span>Instagram, Facebook, YouTube, or TikTok</span>
+        </article>
+      </div>
+    </section>
+
+    <section id="signup" class="section-head scroll-in">
+      <h2>Open your wallet</h2>
+      <p id="login">Create an account, add balance, and check out in one place.</p>
+      <div class="cta-row">
+        <a class="btn btn-glow" href="signup.html">Get Started</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>© 2026 D-maverick logs. Digital delivery for numbers, boosts, and accounts.</footer>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById("particles");
+      const ctx = canvas.getContext("2d");
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let dots = [];
+      let w = 0;
+      let h = 0;
+      let raf = 0;
+
+      function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        w = canvas.width = Math.floor(rect.width);
+        h = canvas.height = Math.floor(rect.height);
+        const count = Math.min(90, Math.floor((w * h) / 14000));
+        dots = Array.from({ length: count }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.55,
+          vy: (Math.random() - 0.5) * 0.55,
+          r: Math.random() * 1.8 + 0.6
+        }));
+      }
+
+      function frame() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < dots.length; i++) {
+          const a = dots[i];
+          a.x += a.vx;
+          a.y += a.vy;
+          if (a.x < 0 || a.x > w) a.vx *= -1;
+          if (a.y < 0 || a.y > h) a.vy *= -1;
+
+          for (let j = i + 1; j < dots.length; j++) {
+            const b = dots[j];
+            const dx = a.x - b.x;
+            const dy = a.y - b.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 140) {
+              ctx.strokeStyle = "rgba(139, 92, 246," + (1 - dist / 140) * 0.45 + ")";
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+            }
+          }
+
+          const g = ctx.createRadialGradient(a.x, a.y, 0, a.x, a.y, a.r * 6);
+          g.addColorStop(0, "rgba(34, 211, 238, 0.95)");
+          g.addColorStop(0.4, "rgba(168, 85, 247, 0.55)");
+          g.addColorStop(1, "rgba(168, 85, 247, 0)");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, a.r * 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        raf = requestAnimationFrame(frame);
+      }
+
+      resize();
+      window.addEventListener("resize", resize);
+      if (!reduce) frame();
+      else {
+        ctx.fillStyle = "rgba(168, 85, 247, 0.7)";
+        dots.forEach((d) => {
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      const items = document.querySelectorAll(".scroll-in");
+      if ("IntersectionObserver" in window && !reduce) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("show");
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.18 });
+        items.forEach((el) => io.observe(el));
+      } else {
+        items.forEach((el) => el.classList.add("show"));
+      }
+    })();
+  </script>
+</body>
+</html>
