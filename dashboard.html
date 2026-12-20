@@ -155,5 +155,181 @@
       window.location.href = "login.html";
     });
   </script>
-</body>
+
+<!-- ===== PRODUCTS + BUY FLOW ===== -->
+<style>
+  .tile { cursor: pointer; transition: 0.2s; }
+  .tile:hover { border-color: #7b5cff; transform: translateY(-2px); }
+  .buy-note { font-size: 12px; color: #7b8ab8; margin-top: 6px; }
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+    display: none; align-items: center; justify-content: center; z-index: 999;
+  }
+  .modal-bg.show { display: flex; }
+  .modal-box {
+    background: #121829; border: 1px solid rgba(120,150,255,0.3);
+    border-radius: 16px; padding: 24px; max-width: 420px; width: 92%;
+  }
+  .modal-box h3 { margin-bottom: 10px; color: #e6ecff; }
+  .modal-box input, .modal-box select {
+    width: 100%; padding: 10px; margin: 6px 0 12px; border-radius: 8px;
+    background: #0a0e1a; border: 1px solid rgba(120,150,255,0.3); color: #fff;
+  }
+  .modal-btn {
+    width: 100%; padding: 12px; border: none; border-radius: 10px;
+    background: linear-gradient(90deg,#7b5cff,#39d0ff); color: #fff;
+    font-weight: 700; cursor: pointer; margin-top: 6px;
+  }
+  .modal-close {
+    float: right; cursor: pointer; color: #7b8ab8; font-size: 18px;
+  }
+  .order-list { margin-top: 24px; }
+  .order-item {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(120,150,255,0.2);
+    border-radius: 10px; padding: 12px; margin-bottom: 8px; font-size: 13px;
+  }
+</style>
+
+<!-- Order Modal -->
+<div class="modal-bg" id="buyModal">
+  <div class="modal-box">
+    <span class="modal-close" onclick="closeBuy()">✕</span>
+    <h3 id="modalTitle">Buy Product</h3>
+    <p id="modalDesc" style="font-size:13px;color:#9fb0d0;margin-bottom:10px;"></p>
+    <div id="modalPrice" style="font-size:20px;font-weight:800;color:#39d0ff;margin-bottom:10px;"></div>
+    <input id="buyInput1" placeholder="Enter details (e.g. link/username/phone)" />
+    <input id="buyInput2" placeholder="Optional extra info (e.g. quantity)" />
+    <button class="modal-btn" onclick="confirmBuy()">Pay from Wallet</button>
+    <p id="buyMsg" style="font-size:13px;margin-top:10px;"></p>
+  </div>
+</div>
+
+<!-- My Orders section -->
+<div class="wrap">
+  <div class="order-list" id="myOrders">
+    <h3 style="font-size:16px;margin-bottom:10px;">🧾 My Orders</h3>
+    <div id="ordersList" style="color:#7b8ab8;font-size:13px;">Loading...</div>
+  </div>
+</div>
+
+<script>
+  const PRODUCTS = {
+    "virtual-numbers": { name: "Foreign Virtual Numbers", price: 1500, desc: "WhatsApp / SMS OTP number" },
+    "social-boosts":   { name: "Social Media Boosts", price: 2500, desc: "Followers, likes, comments" },
+    "ready-accounts":  { name: "Ready-Made Accounts", price: 18000, desc: "IG, FB, YouTube, TikTok" },
+    "telegram":        { name: "Telegram Accounts", price: 8000, desc: "Fresh & aged Telegram accounts" }
+  };
+
+  let currentProductKey = null;
+
+  function openBuy(key) {
+    const p = PRODUCTS[key];
+    if (!p) { alert("Coming soon!"); return; }
+    currentProductKey = key;
+    document.getElementById("modalTitle").textContent = p.name;
+    document.getElementById("modalDesc").textContent = p.desc;
+    document.getElementById("modalPrice").textContent = "₦" + p.price.toLocaleString();
+    document.getElementById("buyInput1").value = "";
+    document.getElementById("buyInput2").value = "";
+    document.getElementById("buyMsg").textContent = "";
+    document.getElementById("buyModal").classList.add("show");
+  }
+
+  function closeBuy() {
+    document.getElementById("buyModal").classList.remove("show");
+    currentProductKey = null;
+  }
+
+  async function confirmBuy() {
+    const msg = document.getElementById("buyMsg");
+    msg.textContent = "Processing...";
+    msg.style.color = "#39d0ff";
+
+    const p = PRODUCTS[currentProductKey];
+    const detail1 = document.getElementById("buyInput1").value.trim();
+    if (!detail1) {
+      msg.textContent = "Please enter your details first.";
+      msg.style.color = "#ff5c7a";
+      return;
+    }
+
+    const { data: userData } = await db.auth.getUser();
+    if (!userData.user) { msg.textContent = "Please log in."; return; }
+
+    // Get wallet
+    const { data: wallet, error: wErr } = await db
+      .from("wallets").select("balance").eq("user_id", userData.user.id).maybeSingle();
+
+    if (wErr || !wallet) { msg.textContent = "Wallet not found."; return; }
+    if (Number(wallet.balance) < p.price) {
+      msg.textContent = "Insufficient balance. Please add funds.";
+      msg.style.color = "#ff5c7a";
+      return;
+    }
+
+    // Deduct wallet
+    const newBalance = Number(wallet.balance) - p.price;
+    const { error: updErr } = await db
+      .from("wallets").update({ balance: newBalance, updated_at: new Date().toISOString() })
+      .eq("user_id", userData.user.id);
+    if (updErr) { msg.textContent = "Failed to deduct wallet."; return; }
+
+    // Create order
+    const { error: orderErr } = await db.from("orders").insert({
+      user_id: userData.user.id,
+      product_type: currentProductKey,
+      product_name: p.name,
+      details: { input1: detail1, input2: document.getElementById("buyInput2").value.trim() },
+      amount: p.price,
+      status: "pending"
+    });
+    if (orderErr) { msg.textContent = "Wallet deducted but order failed. Contact support."; return; }
+
+    msg.textContent = "✅ Order placed! We will deliver shortly.";
+    msg.style.color = "#39d0ff";
+    setTimeout(() => {
+      closeBuy();
+      loadOrders();
+      // Refresh dashboard balance if a balance element exists
+      if (document.getElementById("balance")) {
+        document.getElementById("balance").textContent = "₦" + newBalance.toLocaleString();
+      }
+      window.location.reload();
+    }, 1500);
+  }
+
+  async function loadOrders() {
+    const { data: userData } = await db.auth.getUser();
+    if (!userData.user) return;
+    const { data: orders } = await db
+      .from("orders").select("*").eq("user_id", userData.user.id)
+      .order("created_at", { ascending: false });
+
+    const box = document.getElementById("ordersList");
+    if (!orders || orders.length === 0) {
+      box.innerHTML = "No orders yet.";
+      return;
+    }
+    box.innerHTML = orders.map(o => `
+      <div class="order-item">
+        <b>${o.product_name}</b> — ₦${Number(o.amount).toLocaleString()}<br>
+        Status: <span style="color:${o.status==='pending'?'#ffb84d':'#39d0ff'}">${o.status}</span><br>
+        <small>${new Date(o.created_at).toLocaleString()}</small>
+      </div>
+    `).join("");
+  }
+
+  // Wait a bit then attach click handlers + load orders
+  window.addEventListener("load", () => {
+    const tiles = document.querySelectorAll(".tile");
+    // Map the 4 product tiles in order (Virtual Numbers, Social Boosts, Ready Accounts, Telegram)
+    const keys = ["virtual-numbers", "social-boosts", "ready-accounts", "telegram"];
+    tiles.forEach((t, i) => {
+      if (keys[i]) {
+        t.addEventListener("click", () => openBuy(keys[i]));
+      }
+    });
+    loadOrders();
+  });
+</script></body>
 </html>
