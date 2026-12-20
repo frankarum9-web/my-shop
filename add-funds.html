@@ -191,29 +191,29 @@
       payBtn.disabled = true;
       payBtn.textContent = "Opening Paystack...";
 
-      const handler = PaystackPop.setup({
+      const paystack = new PaystackPop();
+
+      paystack.newTransaction({
         key: PAYSTACK_PUBLIC,
         email: currentUser.email,
         amount: amount * 100, // Paystack uses kobo (1 Naira = 100 kobo)
         currency: "NGN",
-        ref: "DMV-" + Date.now() + "-" + Math.floor(Math.random() * 1000000),
+        reference: "DMV-" + Date.now() + "-" + Math.floor(Math.random() * 1000000),
         metadata: {
           user_id: currentUser.id,
           purpose: "wallet_topup"
         },
-        callback: async function (response) {
-          // Payment success — update wallet
+        onSuccess: async function (transaction) {
+          // Payment success - update wallet
           payBtn.textContent = "Updating wallet...";
-          await creditWallet(amount, response.reference);
+          await creditWallet(amount, transaction.reference);
         },
-        onClose: function () {
+        onCancel: function () {
           showMsg("Payment window closed. If you paid, refresh the dashboard.", "error");
           payBtn.disabled = false;
           payBtn.textContent = "Pay with Paystack";
         }
       });
-
-      handler.openIframe();
     });
 
     async function creditWallet(amount, ref) {
