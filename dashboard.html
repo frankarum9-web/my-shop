@@ -219,7 +219,57 @@
     "ready-accounts":  { name: "Ready-Made Accounts", price: 18000, desc: "IG, FB, YouTube, TikTok" },
     "telegram":        { name: "Telegram Accounts", price: 8000, desc: "Fresh & aged Telegram accounts" }
   };
+// ============================================================
+// VIRTUAL NUMBERS — COUNTRY + SERVICE CATALOG (KamiVerify v1)
+// ============================================================
+const VN_COUNTRIES = [
+  { id: 187, code: "US", name: "USA",        flag: "US" },
+  { id: 16,  code: "GB", name: "UK",         flag: "GB" },
+  { id: 19,  code: "NG", name: "Nigeria",    flag: "NG" },
+  { id: 43,  code: "DE", name: "Germany",    flag: "DE" },
+  { id: 33,  code: "FR", name: "France",     flag: "FR" },
+  { id: 39,  code: "CA", name: "Canada",     flag: "CA" },
+  { id: 31,  code: "NL", name: "Netherlands",flag: "NL" },
+  { id: 48,  code: "PL", name: "Poland",     flag: "PL" },
+  { id: 73,  code: "BR", name: "Brazil",     flag: "BR" },
+  { id: 85,  code: "IN", name: "India",      flag: "IN" },
+  { id: 6,   code: "ID", name: "Indonesia",  flag: "ID" },
+  { id: 52,  code: "TH", name: "Thailand",   flag: "TH" },
+  { id: 22,  code: "PH", name: "Philippines",flag: "PH" },
+  { id: 13,  code: "MY", name: "Malaysia",   flag: "MY" },
+  { id: 14,  code: "EG", name: "Egypt",      flag: "EG" },
+  { id: 12,  code: "SA", name: "Saudi Arabia", flag: "SA" },
+  { id: 62,  code: "RU", name: "Russia",     flag: "RU" },
+  { id: 1,   code: "UA", name: "Ukraine",    flag: "UA" }
+];
 
+const VN_SERVICES = [
+  { code: "wa", name: "WhatsApp" },
+  { code: "tg", name: "Telegram" },
+  { code: "ig", name: "Instagram" },
+  { code: "fb", name: "Facebook" },
+  { code: "go", name: "Google / Gmail" },
+  { code: "tw", name: "Twitter / X" },
+  { code: "tk", name: "TikTok" },
+  { code: "nf", name: "Netflix" },
+  { code: "sp", name: "Spotify" },
+  { code: "ub", name: "Uber" },
+  { code: "am", name: "Amazon" },
+  { code: "oi", name: "Tinder / Dating" }
+];
+
+function buildVnCountryOptions() {
+  return '<option value="">— Select country —</option>' +
+    VN_COUNTRIES.map(c =>
+      `<option value="${c.id}" data-code="${c.code}" data-name="${c.name}">${c.name}</option>`
+    ).join("");
+}
+function buildVnServiceOptions() {
+  return '<option value="">— Select service —</option>' +
+    VN_SERVICES.map(s =>
+      `<option value="${s.code}" data-name="${s.name}">${s.name}</option>`
+    ).join("");
+}
   let currentProductKey = null;
 
   function openBuy(key) {
