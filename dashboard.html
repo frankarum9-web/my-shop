@@ -298,6 +298,25 @@ function buildVnServiceOptions() {
     document.getElementById("buyInput1").value = "";
     document.getElementById("buyInput2").value = "";
     document.getElementById("buyMsg").textContent = "";
+   // Toggle Virtual Numbers dropdowns
+  const vnFields = document.getElementById("vnFields");
+  const buyInput1 = document.getElementById("buyInput1");
+  const buyInput2 = document.getElementById("buyInput2");
+  if (key === "virtual-numbers") {
+    vnFields.style.display = "block";
+    buyInput1.style.display = "none";
+    buyInput2.style.display = "none";
+    const cSel = document.getElementById("vnCountry");
+    const sSel = document.getElementById("vnService");
+    if (cSel.options.length <= 1) {
+      cSel.innerHTML = buildVnCountryOptions();
+      sSel.innerHTML = buildVnServiceOptions();
+    }
+  } else {
+    vnFields.style.display = "none";
+    buyInput1.style.display = "block";
+    buyInput2.style.display = "block";
+  }
     document.getElementById("buyModal").classList.add("show");
   }
 
